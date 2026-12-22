@@ -10,7 +10,6 @@
             --neon: #00f3ff;
             --neon-blue: #0077ff;
             --gold: #f5c451;
-            --paid: #4ade80;
             --bg: #050814;
             --card-bg: #0b1120;
         }
@@ -53,11 +52,6 @@
             justify-content: space-between;
             gap: 12px;
         }
-        .demo-banner.paid {
-            background: rgba(74, 222, 128, 0.09);
-            border-color: var(--paid);
-            color: var(--paid);
-        }
         .demo-pill {
             background: var(--gold);
             color: #050814;
@@ -67,21 +61,6 @@
             padding: 5px 10px;
             border-radius: 4px;
             margin-right: 6px;
-        }
-        .demo-banner.paid .demo-pill {
-            background: var(--paid);
-        }
-        .pase-toggle {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            font-size: 0.8rem;
-            color: #e2e8f0;
-            background: #050814;
-            border: 1px solid #475569;
-            padding: 6px 10px;
-            border-radius: 6px;
         }
         .panel {
             background: var(--card-bg);
@@ -255,13 +234,9 @@
 
     <div class="demo-banner" id="bannerEstado">
         <div id="textoEstado">
-            <span class="demo-pill" id="pillEstado">MODO DEMO</span>
+            <span class="demo-pill">MODO DEMO</span>
             Probá el pack sin bloqueos. Primero ves el sello en la ventana; al tocar <strong>Descargar PNG</strong> sale cruzado al 98% con cartel verde neón <strong>ACTIVA SUSCRIPCION ANUAL</strong>.
         </div>
-        <label class="pase-toggle">
-            <input type="checkbox" id="chkPasePagado">
-            Simular pase pago (prueba visual)
-        </label>
     </div>
 
     <div class="panel">
@@ -334,32 +309,6 @@
         const URL_MERCADO_PAGO = "https://link.mercadopago.com.ar/ventaniyasoluciones";
         let archivoActual = null;
         const cacheEstampillas = {};
-
-        function estaPagado() {
-            return document.getElementById('chkPasePagado').checked;
-        }
-
-        function actualizarBannerEstado() {
-            const pagado = estaPagado();
-            const banner = document.getElementById('bannerEstado');
-            const pill = document.getElementById('pillEstado');
-            const texto = document.getElementById('textoEstado');
-            const btn = document.getElementById('btnSellar');
-
-            if (pagado) {
-                banner.classList.add('paid');
-                pill.textContent = 'PASE ACTIVO';
-                texto.innerHTML = `<span class="demo-pill">PASE ACTIVO</span> <strong>PAGO FECHADO — CARGA COMPLETADA</strong>. La franja sobre el documento sale confirmada.`;
-                if (!btn.disabled) btn.textContent = '📮 Estampar FechaYA (Pase Activo)';
-            } else {
-                banner.classList.remove('paid');
-                pill.textContent = 'MODO DEMO';
-                texto.innerHTML = `<span class="demo-pill">MODO DEMO</span> Probá el pack sin bloqueos. Primero ves el sello en la ventana; al tocar <strong>Descargar PNG</strong> sale cruzado al 98% con cartel verde neón <strong>ACTIVA SUSCRIPCION ANUAL</strong>.`;
-                if (!btn.disabled) btn.textContent = '📮 Estampar Pack Demo FechaYA';
-            }
-        }
-
-        document.getElementById('chkPasePagado').addEventListener('change', actualizarBannerEstado);
 
         function formatearPeso(bytes) {
             if (bytes < 1024) return `${bytes} B`;
@@ -542,12 +491,10 @@
             ctx.restore();
         }
 
-        function dibujarFranjaDocumento(ctx, docW, docH, pagado) {
+        function dibujarFranjaDocumento(ctx, docW, docH) {
             ctx.save();
-            const texto = pagado
-                ? "PAGO FECHADO — CARGA COMPLETADA"
-                : "DEMO FECHAYA — VISTA PREVIA";
-            const color = pagado ? "#4ade80" : "#f5c451";
+            const texto = "DEMO FECHAYA — VISTA PREVIA";
+            const color = "#f5c451";
             ctx.font = "bold 18px 'Orbitron', sans-serif";
             const textW = ctx.measureText(texto).width;
             const boxW = Math.min(docW - 40, Math.max(340, textW + 32));
@@ -641,7 +588,6 @@
         (async () => {
             const dev = obtenerInfoDispositivo();
             document.getElementById('prevDevice').textContent = `${dev.plataforma} | ${dev.modelo}`;
-            actualizarBannerEstado();
             await cargarEstampillaPorPack(document.getElementById('disenoEstampilla').value);
         })();
 
@@ -655,8 +601,7 @@
             btn.textContent = "⏳ Sellando...";
 
             try {
-                const pagado = estaPagado();
-                const modoEtiqueta = pagado ? "PAGO FECHADO" : "DEMO FECHAYA";
+                const modoEtiqueta = "DEMO FECHAYA";
                 const file = archivoActual;
                 const titulo = document.getElementById('tituloDoc').value.trim() || "Pieza / Documento sin título";
                 const partes = document.getElementById('partesDoc').value.trim() || "Sin referencia";
@@ -709,7 +654,7 @@
                     dibujarMatasellos(ctx, docW - r - 28, r + 28, r, colorSello, fechaCorta, horaMs, hashReal.slice(0, 8));
                 }
 
-                dibujarFranjaDocumento(ctx, docW, docH, pagado);
+                dibujarFranjaDocumento(ctx, docW, docH);
 
                 ctx.fillStyle = "#050814";
                 ctx.fillRect(0, docH, docW, footerH);
@@ -719,7 +664,7 @@
 
                 const qrBoxX = docW - qrTotal - padX;
                 const qrBoxY = docH + Math.round((footerH - qrTotal) / 2);
-                const prefijoQR = pagado ? "FECHAYA-PAGO" : "FECHAYA-DEMO";
+                const prefijoQR = "FECHAYA-DEMO";
                 const payloadQR = gps.ok
                     ? `${prefijoQR}|PACK:${packElegido}|UTC:${isoMs}|SHA256:${hashReal.slice(0, 24)}|MAP:https://maps.google.com/?q=${gps.lat},${gps.lon}`
                     : `${prefijoQR}|PACK:${packElegido}|UTC:${isoMs}|SHA256:${hashReal.slice(0, 24)}`;
@@ -736,13 +681,13 @@
                 ctx.textAlign = "left"; ctx.textBaseline = "middle";
 
                 const lineas = [
-                    [`${modoEtiqueta} (${packElegido.toUpperCase()}) | ${titulo.toUpperCase()}`, pagado ? "#4ade80" : "#f5c451", `bold ${fSize + 2}px 'Share Tech Mono', monospace`],
+                    [`${modoEtiqueta} (${packElegido.toUpperCase()}) | ${titulo.toUpperCase()}`, "#f5c451", `bold ${fSize + 2}px 'Share Tech Mono', monospace`],
                     [`TIEMPO LOCAL : ${localMs}`, "#00f3ff", `${fSize}px 'Share Tech Mono', monospace`],
                     [`SHA-256 REAL : ${hashReal}`, "#ffffff", `${fSize}px 'Share Tech Mono', monospace`],
                     [`ARCHIVO      : ${file.name} | ${formatearPeso(file.size)}`, "#94a3b8", `${fSize}px 'Share Tech Mono', monospace`],
                     [`DISPOSITIVO  : ${dev.plataforma} | ${dev.modelo} | ${dev.resolucion}`, "#cbd5e1", `${fSize}px 'Share Tech Mono', monospace`],
                     [`GPS          : ${gps.texto} | Ref: ${partes}`, gps.ok ? "#4ade80" : "#fb7185", `${fSize}px 'Share Tech Mono', monospace`],
-                    [pagado ? `* Carga completada para colección/timeline.` : `* Vista previa de colección/timeline. Pack completo habilitado en dominio propio.`, pagado ? "#4ade80" : "#f5c451", `${Math.max(13, fSize - 2)}px 'Share Tech Mono', monospace`]
+                    [`* Vista previa de colección/timeline. Pack completo habilitado en dominio propio.`, "#f5c451", `${Math.max(13, fSize - 2)}px 'Share Tech Mono', monospace`]
                 ];
                 for (const [txt, color, font] of lineas) {
                     ctx.fillStyle = color;
@@ -755,11 +700,11 @@
                 const previewUrl = canvas.toDataURL("image/png");
 
                 const stampId = Date.now();
-                const nombreBase = pagado ? "fechaya-pago" : "fechaya-demo";
+                const nombreBase = "fechaya-demo";
                 const nombrePng = `${nombreBase}-${stampId}.png`;
 
                 const reporteTxt = [
-                    `Estado: ${pagado ? "PAGO FECHADO — CARGA COMPLETADA" : "DEMO FECHAYA — ACTIVA SUSCRIPCION ANUAL"}`,
+                    `Estado: DEMO FECHAYA — ACTIVA SUSCRIPCION ANUAL`,
                     `Mercado Pago: ${URL_MERCADO_PAGO}`,
                     `Pack: ${packElegido}`, `Titulo: ${titulo}`, `Ref: ${partes}`,
                     `Local: ${localMs}`, `UTC: ${isoMs}`, `SHA-256: ${hashReal}`, `Archivo: ${file.name}`,
@@ -767,7 +712,6 @@
                 ].join('\n');
                 const txtUrl = URL.createObjectURL(new Blob([reporteTxt], { type: 'text/plain;charset=utf-8' }));
 
-                // Copia base en memoria para el Paso 2 (no se expone limpia en el href)
                 const baseCanvas = document.createElement('canvas');
                 baseCanvas.width = canvas.width;
                 baseCanvas.height = canvas.height;
@@ -800,16 +744,13 @@
                 const btnPng = card.querySelector('.btn-descargar-png');
                 btnPng.addEventListener('click', (e) => {
                     e.preventDefault();
-                    const esPagoActivo = estaPagado();
                     const outCanvas = document.createElement('canvas');
                     outCanvas.width = baseCanvas.width;
                     outCanvas.height = baseCanvas.height;
                     const outCtx = outCanvas.getContext('2d');
                     outCtx.drawImage(baseCanvas, 0, 0);
 
-                    if (!esPagoActivo) {
-                        dibujarSelloAguaGrande(outCtx, outCanvas.width, outCanvas.height);
-                    }
+                    dibujarSelloAguaGrande(outCtx, outCanvas.width, outCanvas.height);
                     dispararDescargaCanvas(outCanvas, nombrePng);
                 });
 
@@ -818,7 +759,7 @@
                 alert("Error al sellar: " + (err && err.message ? err.message : err));
             } finally {
                 btn.disabled = false;
-                actualizarBannerEstado();
+                btn.textContent = "📮 Estampar Pack Demo FechaYA";
             }
         });
     </script>
