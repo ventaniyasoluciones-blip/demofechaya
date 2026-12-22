@@ -1,31 +1,121 @@
-<!-- Cartel flotante celeste neón - Suscripción Anual -->
-<div id="modalSuscripcion" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:99999; align-items:center; justify-content:center; padding:16px; backdrop-filter:blur(4px);">
-  <div style="background:#050b14; border:2px solid #00f0ff; box-shadow:0 0 28px rgba(0,240,255,0.55); border-radius:16px; max-width:420px; width:100%; padding:28px 22px; text-align:center; font-family:monospace,sans-serif; color:#e6fbff;">
-    <div style="font-size:13px; letter-spacing:2px; color:#00f0ff; margin-bottom:8px;">✦ MODO DEMO ✦</div>
-    <h2 style="margin:0 0 12px; font-size:22px; color:#00f0ff; text-shadow:0 0 12px rgba(0,240,255,0.7);">
-      ¡ACTIVÁ TU SUSCRIPCIÓN ANUAL!
-    </h2>
-    <p style="font-size:14px; line-height:1.5; margin:0 0 20px; color:#c8f3ff;">
-      ¿Te gustó cómo quedó el sello? Sacale la franja del medio y tené el pack completo sin límites todo el año.
-    </p>
-    <a href="https://link.mercadopago.com.ar/ventaniyasoluciones" target="_blank"
-       style="display:block; background:#00f0ff; color:#031018; font-weight:bold; font-size:16px; text-decoration:none; padding:14px 18px; border-radius:10px; box-shadow:0 0 16px rgba(0,240,255,0.65); margin-bottom:14px;">
-      ACTIVAR SUSCRIPCIÓN ANUAL
-    </a>
-    <button type="button" onclick="cerrarModalSuscripcion()"
-            style="background:transparent; border:1px solid rgba(0,240,255,0.4); color:#7fdfff; font-size:12px; padding:8px 14px; border-radius:8px; cursor:pointer;">
-      Seguir probando la demo (con franja)
-    </button>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FechaYA — Demo</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #0b1118;
+      color: #e6fbff;
+      text-align: center;
+    }
+    .box {
+      max-width: 520px;
+      margin: 30px auto;
+      padding: 24px;
+      border: 1px solid #00f0ff;
+      border-radius: 12px;
+      background: #050b14;
+    }
+    .btn-neon {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 12px 20px;
+      background: #00f0ff;
+      color: #031018;
+      font-weight: bold;
+      text-decoration: none;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #modalSuscripcion {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 99999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #modalSuscripcion.abierto {
+      display: flex;
+    }
+    .modal-card {
+      background: #050b14;
+      border: 2px solid #00f0ff;
+      border-radius: 14px;
+      max-width: 400px;
+      width: 100%;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.45);
+    }
+    .modal-close {
+      margin-top: 12px;
+      background: transparent;
+      color: #7fdfff;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>FECHAYA — DEMO</h1>
+    <p>Probá el flujo acá y tocá el botón para verificar que el cartel abre y cierra sin trabarse.</p>
+    <button type="button" class="btn-neon" id="btnAbrirDemoModal">Probar cartel de suscripción</button>
   </div>
-</div>
 
-<script>
-  function abrirModalSuscripcion() {
-    document.getElementById('modalSuscripcion').style.display = 'flex';
-  }
-  function cerrarModalSuscripcion() {
-    document.getElementById('modalSuscripcion').style.display = 'none';
-  }
-  // Salta automáticamente a los 20 segundos de abrir la demo
-  setTimeout(abrirModalSuscripcion, 20000);
-</script>
+  <div id="modalSuscripcion" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="font-size:12px;letter-spacing:2px;color:#00f0ff;">✦ MODO DEMO ✦</div>
+      <h2 style="margin:10px 0;color:#00f0ff;">¡ACTIVÁ TU SUSCRIPCIÓN ANUAL!</h2>
+      <p style="margin:0 0 16px;font-size:14px;color:#c8f3ff;">
+        Sacale la franja del medio y usá el pack completo todo el año.
+      </p>
+      <a class="btn-neon" href="https://link.mercadopago.com.ar/ventaniyasoluciones" target="_blank" rel="noopener noreferrer">
+        ACTIVAR SUSCRIPCIÓN ANUAL
+      </a>
+      <br>
+      <button type="button" class="modal-close" id="btnCerrarModal">Seguir probando la demo</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const modal = document.getElementById('modalSuscripcion');
+      const btnAbrir = document.getElementById('btnAbrirDemoModal');
+      const btnCerrar = document.getElementById('btnCerrarModal');
+
+      function abrirModal() {
+        modal.classList.add('abierto');
+      }
+      function cerrarModal() {
+        modal.classList.remove('abierto');
+      }
+
+      btnAbrir.addEventListener('click', abrirModal);
+      btnCerrar.addEventListener('click', cerrarModal);
+
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) cerrarModal();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') cerrarModal();
+      });
+
+      setTimeout(abrirModal, 20000);
+    })();
+  </script>
+</body>
+</html>
