@@ -173,6 +173,19 @@
             border: 1px solid var(--gold);
             color: var(--gold);
         }
+        .btn-mp {
+            display: block;
+            background: #39ff14;
+            color: #041008;
+            padding: 12px 16px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 6px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.82rem;
+            text-align: center;
+            box-shadow: 0 0 16px rgba(57, 255, 20, 0.5);
+        }
         .status-bar {
             background: #020617;
             border: 1px dashed #334155;
@@ -240,7 +253,7 @@
     <div class="demo-banner" id="bannerEstado">
         <div id="textoEstado">
             <span class="demo-pill" id="pillEstado">MODO DEMO</span>
-            Probá el pack sin bloqueos. Las descargas de prueba salen con franja <strong>DEMO FECHAYA</strong>; el pack completo se habilita en tu dominio con pase/checkout.
+            Probá el pack sin bloqueos. Al sellar en demo se descarga cruzado al 98% con cartel verde neón <strong>ACTIVA SUSCRIPCION ANUAL</strong>.
         </div>
         <label class="pase-toggle">
             <input type="checkbox" id="chkPasePagado">
@@ -296,12 +309,15 @@
 
         <div class="status-bar">
             📡 <strong>Estado del sistema:</strong><br>
-            • Estampilla activa: <span id="prevStamp">Comprobando...</span><br>
-            • Dispositivo: <span id="prevDevice">Detectando...</span><br>
-            • GPS: <span id="prevGps">Se intenta al sellar (no bloquea)</span>
+- Estampilla activa: <span id="prevStamp">Comprobando...</span><br>
+- Dispositivo: <span id="prevDevice">Detectando...</span><br>
+- GPS: <span id="prevGps">Se intenta al sellar (no bloquea)</span>
         </div>
 
         <button class="btn" id="btnSellar" type="button">📮 Estampar Pack Demo FechaYA</button>
+        <a class="btn-mp" style="margin-top:10px;" href="https://link.mercadopago.com.ar/ventaniyasoluciones" target="_blank" rel="noopener noreferrer">
+            💳 PAGAR SUSCRIPCIÓN ANUAL (MERCADO PAGO)
+        </a>
     </div>
 
     <div class="fijados-section">
@@ -312,6 +328,7 @@
     <canvas id="canvasSello"></canvas>
 
     <script>
+        const URL_MERCADO_PAGO = "https://link.mercadopago.com.ar/ventaniyasoluciones";
         let archivoActual = null;
         const cacheEstampillas = {};
 
@@ -334,7 +351,7 @@
             } else {
                 banner.classList.remove('paid');
                 pill.textContent = 'MODO DEMO';
-                texto.innerHTML = `<span class="demo-pill">MODO DEMO</span> Probá el pack sin bloqueos. Las descargas de prueba salen con franja <strong>DEMO FECHAYA</strong>; el pack completo se habilita en tu dominio con pase/checkout.`;
+                texto.innerHTML = `<span class="demo-pill">MODO DEMO</span> Probá el pack sin bloqueos. Al sellar en demo se descarga cruzado al 98% con cartel verde neón <strong>ACTIVA SUSCRIPCION ANUAL</strong>.`;
                 if (!btn.disabled) btn.textContent = '📮 Estampar Pack Demo FechaYA';
             }
         }
@@ -546,6 +563,41 @@
             ctx.restore();
         }
 
+        function dibujarSelloAguaGrande(ctx, totalW, totalH) {
+            ctx.save();
+            const hipotenusa = Math.hypot(totalW, totalH);
+            const angulo = Math.atan2(totalH, totalW);
+
+            ctx.translate(totalW / 2, totalH / 2);
+            ctx.rotate(-angulo);
+
+            const ancho = hipotenusa * 0.98;
+            const fontSize = Math.max(54, Math.min(165, Math.round(hipotenusa * 0.072)));
+            const subSize = Math.max(28, Math.round(fontSize * 0.48));
+            const alto = fontSize * 2.85;
+
+            ctx.globalAlpha = 0.88;
+            ctx.fillStyle = "rgba(2, 16, 10, 0.82)";
+            ctx.fillRect(-ancho / 2, -alto / 2, ancho, alto);
+
+            ctx.strokeStyle = "#39ff14";
+            ctx.lineWidth = Math.max(7, Math.round(fontSize * 0.09));
+            ctx.strokeRect(-ancho / 2, -alto / 2, ancho, alto);
+
+            ctx.shadowColor = "#39ff14";
+            ctx.shadowBlur = 36;
+            ctx.fillStyle = "#39ff14";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            ctx.font = `bold ${fontSize}px 'Orbitron', sans-serif`;
+            dibujarTextoAjustado(ctx, "ACTIVA SUSCRIPCION ANUAL", 0, -subSize * 0.58, ancho - 64);
+
+            ctx.font = `bold ${subSize}px 'Share Tech Mono', monospace`;
+            dibujarTextoAjustado(ctx, "MERCADO PAGO — FECHAYA", 0, fontSize * 0.72, ancho - 90);
+            ctx.restore();
+        }
+
         function dibujarTextoAjustado(ctx, texto, x, y, maxWidth) {
             ctx.save();
             const w = ctx.measureText(texto).width;
@@ -557,6 +609,30 @@
                 ctx.fillText(texto, x, y);
             }
             ctx.restore();
+        }
+
+        function dispararDescargaCanvas(canvas, nombreArchivo) {
+            if (canvas.toBlob) {
+                canvas.toBlob((blob) => {
+                    if (!blob) {
+                        const a = document.createElement('a');
+                        a.href = canvas.toDataURL("image/png");
+                        a.download = nombreArchivo;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        return;
+                    }
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = nombreArchivo;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 2500);
+                }, 'image/png');
+            }
         }
 
         (async () => {
@@ -672,11 +748,27 @@
                     lineY += lineGap;
                 }
 
-                const dataUrl = canvas.toDataURL("image/png");
+                // Vista previa limpia en la ventana
+                const previewUrl = canvas.toDataURL("image/png");
+
+                // Copia para descarga: cruzada al 98% con cartel verde neón en modo demo
+                const exportCanvas = document.createElement('canvas');
+                exportCanvas.width = canvas.width;
+                exportCanvas.height = canvas.height;
+                const exportCtx = exportCanvas.getContext('2d');
+                exportCtx.drawImage(canvas, 0, 0);
+                if (!pagado) {
+                    dibujarSelloAguaGrande(exportCtx, exportCanvas.width, exportCanvas.height);
+                }
+                const exportUrl = exportCanvas.toDataURL("image/png");
+
                 const stampId = Date.now();
                 const nombreBase = pagado ? "fechaya-pago" : "fechaya-demo";
+                const nombrePng = `${nombreBase}-${stampId}.png`;
+
                 const reporteTxt = [
-                    `Estado: ${pagado ? "PAGO FECHADO — CARGA COMPLETADA" : "DEMO FECHAYA"}`,
+                    `Estado: ${pagado ? "PAGO FECHADO — CARGA COMPLETADA" : "DEMO FECHAYA — ACTIVA SUSCRIPCION ANUAL"}`,
+                    `Mercado Pago: ${URL_MERCADO_PAGO}`,
                     `Pack: ${packElegido}`, `Titulo: ${titulo}`, `Ref: ${partes}`,
                     `Local: ${localMs}`, `UTC: ${isoMs}`, `SHA-256: ${hashReal}`, `Archivo: ${file.name}`,
                     `Peso: ${formatearPeso(file.size)}`, `Dispositivo: ${dev.plataforma} | ${dev.modelo}`, `GPS: ${gps.texto}`
@@ -686,7 +778,7 @@
                 const card = document.createElement('div');
                 card.className = 'doc-card';
                 card.innerHTML = `
-                    <div class="doc-img-wrap"><img src="${dataUrl}" alt="${titulo}"></div>
+                    <div class="doc-img-wrap"><img src="${previewUrl}" alt="${titulo}"></div>
                     <div class="meta-box">
                         <strong>📄 ${titulo}</strong> (${modoEtiqueta} · ${packElegido})<br>
                         <strong>⏱️ Tiempo:</strong> ${localMs}<br>
@@ -695,11 +787,17 @@
                         <strong>🛰️ GPS:</strong> ${gps.texto}
                     </div>
                     <div class="actions">
-                        <a href="${dataUrl}" download="${nombreBase}-${stampId}.png" class="btn">📥 Descargar PNG</a>
+                        <a href="${exportUrl}" download="${nombrePng}" class="btn">📥 Descargar PNG</a>
                         <a href="${txtUrl}" download="${nombreBase}-${stampId}.txt" class="btn btn-secondary">🧾 Acta .TXT</a>
                     </div>
+                    <a href="${URL_MERCADO_PAGO}" target="_blank" rel="noopener noreferrer" class="btn-mp">
+                        💳 PAGAR SUSCRIPCIÓN ANUAL
+                    </a>
                 `;
                 document.getElementById('documentosGrid').prepend(card);
+
+                // Descarga automática ni bien termina de sellar
+                dispararDescargaCanvas(exportCanvas, nombrePng);
             } catch (err) {
                 alert("Error al sellar: " + (err && err.message ? err.message : err));
             } finally {
