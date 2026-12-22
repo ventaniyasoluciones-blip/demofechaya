@@ -5,116 +5,307 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FechaYA — Demo</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px;
-      font-family: Arial, sans-serif;
-      background: #0b1118;
+      padding: 24px 14px;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #070d14;
       color: #e6fbff;
-      text-align: center;
+      display: flex;
+      justify-content: center;
     }
-    .box {
-      max-width: 520px;
-      margin: 30px auto;
+    .app {
+      width: 100%;
+      max-width: 720px;
+      background: #0b1522;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 14px;
       padding: 24px;
-      border: 1px solid #00f0ff;
-      border-radius: 12px;
-      background: #050b14;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
-    .btn-neon {
-      display: inline-block;
-      margin-top: 14px;
-      padding: 12px 20px;
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      color: #00f0ff;
+      letter-spacing: 1px;
+    }
+    .sub {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: #9ed7e6;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    input[type="file"], input[type="text"] {
+      background: #050b14;
+      color: #e6fbff;
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    input[type="text"] {
+      flex: 1 1 200px;
+    }
+    .btn-sellar {
       background: #00f0ff;
       color: #031018;
-      font-weight: bold;
-      text-decoration: none;
       border: none;
       border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: bold;
       cursor: pointer;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
     }
-    #modalSuscripcion {
+    .btn-sellar:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .canvas-wrap {
+      background: #050b14;
+      border: 1px dashed rgba(0, 240, 255, 0.35);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
       display: none;
+    }
+    .placeholder {
+      color: #6ea8b8;
+      font-size: 14px;
+    }
+
+    /* Modal celeste neón */
+    #modalSuscripcion {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.82);
       z-index: 99999;
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      backdrop-filter: blur(4px);
     }
-    #modalSuscripcion.abierto {
+    #modalSuscripcion.activo {
       display: flex;
     }
     .modal-card {
       background: #050b14;
       border: 2px solid #00f0ff;
-      border-radius: 14px;
-      max-width: 400px;
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.55);
+      border-radius: 16px;
+      max-width: 420px;
       width: 100%;
-      padding: 24px 20px;
+      padding: 26px 22px;
       text-align: center;
-      box-shadow: 0 0 24px rgba(0, 240, 255, 0.45);
+      font-family: monospace, Arial, sans-serif;
+      color: #e6fbff;
     }
-    .modal-close {
-      margin-top: 12px;
+    .modal-tag {
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: #00f0ff;
+      margin-bottom: 8px;
+    }
+    .modal-card h2 {
+      margin: 0 0 12px;
+      font-size: 21px;
+      color: #00f0ff;
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.7);
+    }
+    .modal-card p {
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 0 0 20px;
+      color: #c8f3ff;
+    }
+    .btn-mp {
+      display: block;
+      background: #00f0ff;
+      color: #031018;
+      font-weight: bold;
+      font-size: 15px;
+      text-decoration: none;
+      padding: 13px 18px;
+      border-radius: 10px;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.65);
+      margin-bottom: 12px;
+    }
+    .btn-cerrar {
       background: transparent;
-      color: #7fdfff;
       border: 1px solid rgba(0, 240, 255, 0.45);
+      color: #7fdfff;
+      font-size: 12px;
       padding: 8px 14px;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 13px;
     }
   </style>
 </head>
 <body>
-  <div class="box">
+  <div class="app">
     <h1>FECHAYA — DEMO</h1>
-    <p>Probá el flujo acá y tocá el botón para verificar que el cartel abre y cierra sin trabarse.</p>
-    <button type="button" class="btn-neon" id="btnAbrirDemoModal">Probar cartel de suscripción</button>
+    <p class="sub">Subí una imagen, probá el sellado y al descargar sale con la franja demo y el aviso de suscripción.</p>
+
+    <div class="controls">
+      <input type="file" id="inputImagen" accept="image/*">
+      <input type="text" id="inputLeyenda" placeholder="Texto opcional del sello (ej: EstampiYA)">
+      <button type="button" class="btn-sellar" id="btnSellarDescargar" disabled>Sellar y descargar</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <div class="placeholder" id="placeholderTexto">Elegí una imagen para ver la vista previa.</div>
+      <canvas id="lienzoDemo"></canvas>
+    </div>
   </div>
 
-  <div id="modalSuscripcion" role="dialog" aria-modal="true">
+  <!-- Cartel flotante: se abre SOLO al sellar/descargar -->
+  <div id="modalSuscripcion" hidden role="dialog" aria-modal="true" aria-labelledby="tituloModal">
     <div class="modal-card">
-      <div style="font-size:12px;letter-spacing:2px;color:#00f0ff;">✦ MODO DEMO ✦</div>
-      <h2 style="margin:10px 0;color:#00f0ff;">¡ACTIVÁ TU SUSCRIPCIÓN ANUAL!</h2>
-      <p style="margin:0 0 16px;font-size:14px;color:#c8f3ff;">
-        Sacale la franja del medio y usá el pack completo todo el año.
-      </p>
-      <a class="btn-neon" href="https://link.mercadopago.com.ar/ventaniyasoluciones" target="_blank" rel="noopener noreferrer">
+      <div class="modal-tag">✦ MODO DEMO ✦</div>
+      <h2 id="tituloModal">¡ACTIVÁ TU SUSCRIPCIÓN ANUAL!</h2>
+      <p>La descarga salió con la franja del medio. Activá tu suscripción anual para sellar sin marcas.</p>
+      <a class="btn-mp" href="https://link.mercadopago.com.ar/ventaniyasoluciones" target="_blank" rel="noopener noreferrer">
         ACTIVAR SUSCRIPCIÓN ANUAL
       </a>
-      <br>
-      <button type="button" class="modal-close" id="btnCerrarModal">Seguir probando la demo</button>
+      <button type="button" class="btn-cerrar" id="btnCerrarModal">Seguir probando la demo (con franja)</button>
     </div>
   </div>
 
   <script>
     (function () {
+      const inputImagen = document.getElementById('inputImagen');
+      const inputLeyenda = document.getElementById('inputLeyenda');
+      const btnSellar = document.getElementById('btnSellarDescargar');
+      const canvas = document.getElementById('lienzoDemo');
+      const ctx = canvas.getContext('2d');
+      const placeholder = document.getElementById('placeholderTexto');
+
       const modal = document.getElementById('modalSuscripcion');
-      const btnAbrir = document.getElementById('btnAbrirDemoModal');
       const btnCerrar = document.getElementById('btnCerrarModal');
 
-      function abrirModal() {
-        modal.classList.add('abierto');
-      }
-      function cerrarModal() {
-        modal.classList.remove('abierto');
+      let imagenCargada = null;
+
+      function abrirModalSuscripcion() {
+        modal.hidden = false;
+        modal.classList.add('activo');
       }
 
-      btnAbrir.addEventListener('click', abrirModal);
-      btnCerrar.addEventListener('click', cerrarModal);
+      function cerrarModalSuscripcion() {
+        modal.classList.remove('activo');
+        modal.hidden = true;
+      }
 
+      btnCerrar.addEventListener('click', cerrarModalSuscripcion);
       modal.addEventListener('click', function (e) {
-        if (e.target === modal) cerrarModal();
+        if (e.target === modal) cerrarModalSuscripcion();
       });
-
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') cerrarModal();
+        if (e.key === 'Escape' && !modal.hidden) cerrarModalSuscripcion();
       });
 
-      setTimeout(abrirModal, 20000);
+      function dibujarVistaPrevia() {
+        if (!imagenCargada) return;
+        const maxAncho = 900;
+        const escala = imagenCargada.width > maxAncho ? maxAncho / imagenCargada.width : 1;
+        canvas.width = Math.round(imagenCargada.width * escala);
+        canvas.height = Math.round(imagenCargada.height * escala);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(imagenCargada, 0, 0, canvas.width, canvas.height);
+
+        const leyenda = (inputLeyenda.value || 'FECHAYA').trim();
+        const pad = Math.max(12, Math.round(canvas.width * 0.02));
+        ctx.save();
+        ctx.font = `bold ${Math.max(16, Math.round(canvas.width / 32))}px monospace`;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
+        ctx.lineWidth = 4;
+        ctx.textBaseline = 'bottom';
+        ctx.strokeText(leyenda, pad, canvas.height - pad);
+        ctx.fillText(leyenda, pad, canvas.height - pad);
+        ctx.restore();
+
+        placeholder.style.display = 'none';
+        canvas.style.display = 'block';
+        btnSellar.disabled = false;
+      }
+
+      function aplicarMarcaAguaDemo() {
+        ctx.save();
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate(-Math.PI / 10);
+
+        const fontSize = Math.max(22, Math.floor(canvas.width / 17));
+        const anchoFranja = canvas.width * 1.25;
+        const altoFranja = fontSize * 1.9;
+
+        ctx.font = `bold ${fontSize}px monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        ctx.fillStyle = 'rgba(0, 10, 20, 0.65)';
+        ctx.fillRect(-anchoFranja / 2, -altoFranja / 2, anchoFranja, altoFranja);
+
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(-anchoFranja / 2, -altoFranja / 2, anchoFranja, altoFranja);
+
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#00f0ff';
+        ctx.fillText('¡ACTIVÁ TU SUSCRIPCIÓN ANUAL!', 0, 0);
+        ctx.restore();
+      }
+
+      inputImagen.addEventListener('change', function () {
+        const archivo = inputImagen.files && inputImagen.files[0];
+        if (!archivo) return;
+        const lector = new FileReader();
+        lector.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            imagenCargada = img;
+            dibujarVistaPrevia();
+          };
+          img.src = ev.target.result;
+        };
+        lector.readAsDataURL(archivo);
+      });
+
+      inputLeyenda.addEventListener('input', dibujarVistaPrevia);
+
+      btnSellar.addEventListener('click', function () {
+        if (!imagenCargada) return;
+        dibujarVistaPrevia();
+        aplicarMarcaAguaDemo();
+
+        const enlace = document.createElement('a');
+        enlace.download = 'fechaya_demo.png';
+        enlace.href = canvas.toDataURL('image/png');
+        document.body.appendChild(enlace);
+        enlace.click();
+        enlace.remove();
+
+        abrirModalSuscripcion();
+      });
     })();
   </script>
 </body>
