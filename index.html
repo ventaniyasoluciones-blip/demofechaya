@@ -1,312 +1,712 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FechaYA — Demo</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 24px 14px;
-      font-family: Arial, Helvetica, sans-serif;
-      background: #070d14;
-      color: #e6fbff;
-      display: flex;
-      justify-content: center;
-    }
-    .app {
-      width: 100%;
-      max-width: 720px;
-      background: #0b1522;
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      border-radius: 14px;
-      padding: 24px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-    }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 24px;
-      color: #00f0ff;
-      letter-spacing: 1px;
-    }
-    .sub {
-      margin: 0 0 20px;
-      font-size: 14px;
-      color: #9ed7e6;
-    }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      margin-bottom: 18px;
-    }
-    input[type="file"], input[type="text"] {
-      background: #050b14;
-      color: #e6fbff;
-      border: 1px solid rgba(0, 240, 255, 0.4);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-    input[type="text"] {
-      flex: 1 1 200px;
-    }
-    .btn-sellar {
-      background: #00f0ff;
-      color: #031018;
-      border: none;
-      border-radius: 8px;
-      padding: 12px 20px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
-    }
-    .btn-sellar:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-    .canvas-wrap {
-      background: #050b14;
-      border: 1px dashed rgba(0, 240, 255, 0.35);
-      border-radius: 10px;
-      padding: 12px;
-      text-align: center;
-      min-height: 220px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    canvas {
-      max-width: 100%;
-      height: auto;
-      border-radius: 6px;
-      display: none;
-    }
-    .placeholder {
-      color: #6ea8b8;
-      font-size: 14px;
-    }
-
-    /* Modal celeste neón */
-    #modalSuscripcion {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.82);
-      z-index: 99999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      backdrop-filter: blur(4px);
-    }
-    #modalSuscripcion.activo {
-      display: flex;
-    }
-    .modal-card {
-      background: #050b14;
-      border: 2px solid #00f0ff;
-      box-shadow: 0 0 28px rgba(0, 240, 255, 0.55);
-      border-radius: 16px;
-      max-width: 420px;
-      width: 100%;
-      padding: 26px 22px;
-      text-align: center;
-      font-family: monospace, Arial, sans-serif;
-      color: #e6fbff;
-    }
-    .modal-tag {
-      font-size: 12px;
-      letter-spacing: 2px;
-      color: #00f0ff;
-      margin-bottom: 8px;
-    }
-    .modal-card h2 {
-      margin: 0 0 12px;
-      font-size: 21px;
-      color: #00f0ff;
-      text-shadow: 0 0 12px rgba(0, 240, 255, 0.7);
-    }
-    .modal-card p {
-      font-size: 14px;
-      line-height: 1.5;
-      margin: 0 0 20px;
-      color: #c8f3ff;
-    }
-    .btn-mp {
-      display: block;
-      background: #00f0ff;
-      color: #031018;
-      font-weight: bold;
-      font-size: 15px;
-      text-decoration: none;
-      padding: 13px 18px;
-      border-radius: 10px;
-      box-shadow: 0 0 16px rgba(0, 240, 255, 0.65);
-      margin-bottom: 12px;
-    }
-    .btn-cerrar {
-      background: transparent;
-      border: 1px solid rgba(0, 240, 255, 0.45);
-      color: #7fdfff;
-      font-size: 12px;
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FechaYA — Pack Demo & Sellado</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700&family=Special+Elite&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon: #00f3ff;
+            --neon-blue: #0077ff;
+            --gold: #f5c451;
+            --paid: #4ade80;
+            --bg: #050814;
+            --card-bg: #0b1120;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--neon);
+            font-family: 'Share Tech Mono', monospace;
+            margin: 0;
+            padding: 16px;
+        }
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--neon);
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+        }
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            margin: 0;
+            font-size: 1.55rem;
+            letter-spacing: 2px;
+        }
+        .subtitle {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-top: 6px;
+        }
+        .demo-banner {
+            max-width: 860px;
+            margin: 0 auto 18px auto;
+            background: rgba(245, 196, 81, 0.08);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .demo-banner.paid {
+            background: rgba(74, 222, 128, 0.09);
+            border-color: var(--paid);
+            color: var(--paid);
+        }
+        .demo-pill {
+            background: var(--gold);
+            color: #050814;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin-right: 6px;
+        }
+        .demo-banner.paid .demo-pill {
+            background: var(--paid);
+        }
+        .pase-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: #e2e8f0;
+            background: #050814;
+            border: 1px solid #475569;
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+        .panel {
+            background: var(--card-bg);
+            border: 2px solid var(--neon-blue);
+            border-radius: 10px;
+            padding: 20px;
+            max-width: 820px;
+            margin: 0 auto 26px auto;
+            box-shadow: 0 0 20px rgba(0, 119, 255, 0.15);
+        }
+        .upload-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        @media (max-width: 600px) { .upload-buttons { grid-template-columns: 1fr; } }
+        .upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #050814;
+            border: 2px dashed var(--neon);
+            color: var(--neon);
+            padding: 14px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            text-align: center;
+        }
+        .upload-btn.cam { border-color: var(--gold); color: var(--gold); }
+        .upload-btn input { display: none; }
+        .archivo-elegido {
+            background: #020617;
+            border: 1px solid #334155;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 0.82rem;
+            color: #4ade80;
+            margin-bottom: 14px;
+            word-break: break-all;
+        }
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            color: #e2e8f0;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--neon);
+            color: var(--neon);
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Share Tech Mono', monospace;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+        }
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+        .btn {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--neon), var(--neon-blue));
+            color: #000;
+            padding: 13px 20px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            border: none;
+            margin-top: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+        }
+        .btn:disabled { opacity: 0.6; cursor: wait; }
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+        }
+        .status-bar {
+            background: #020617;
+            border: 1px dashed #334155;
+            padding: 10px 14px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            margin-top: 10px;
+            line-height: 1.55;
+        }
+        .status-bar span { color: var(--neon); }
+        .fijados-section {
+            max-width: 1200px;
+            margin: 26px auto;
+            border-top: 2px dashed var(--neon);
+            padding-top: 22px;
+        }
+        .grid-docs {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+            gap: 22px;
+        }
+        @media (max-width: 520px) { .grid-docs { grid-template-columns: 1fr; } }
+        .doc-card {
+            background: var(--card-bg);
+            border: 2px solid var(--neon);
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .doc-img-wrap img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 6px;
+            background: #000;
+        }
+        .meta-box {
+            background: #020617;
+            border-left: 3px solid var(--gold);
+            padding: 10px 12px;
+            font-size: 0.78rem;
+            color: #e2e8f0;
+            word-break: break-all;
+            line-height: 1.45;
+        }
+        .meta-box strong { color: var(--gold); }
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        canvas { display: none; }
+    </style>
 </head>
 <body>
-  <div class="app">
-    <h1>FECHAYA — DEMO</h1>
-    <p class="sub">Subí una imagen, probá el sellado y al descargar sale con la franja demo y el aviso de suscripción.</p>
 
-    <div class="controls">
-      <input type="file" id="inputImagen" accept="image/*">
-      <input type="text" id="inputLeyenda" placeholder="Texto opcional del sello (ej: EstampiYA)">
-      <button type="button" class="btn-sellar" id="btnSellarDescargar" disabled>Sellar y descargar</button>
+    <header>
+        <h1>FECHAYA — PACK DEMO & SELLADO</h1>
+        <p class="subtitle">Coleccionismo, línea de tiempo artística y vista previa con estampillas del repo</p>
+    </header>
+
+    <div class="demo-banner" id="bannerEstado">
+        <div id="textoEstado">
+            <span class="demo-pill" id="pillEstado">MODO DEMO</span>
+            Probá el pack sin bloqueos. Las descargas de prueba salen con franja <strong>DEMO FECHAYA</strong>; el pack completo se habilita en tu dominio con pase/checkout.
+        </div>
+        <label class="pase-toggle">
+            <input type="checkbox" id="chkPasePagado">
+            Simular pase pago (prueba visual)
+        </label>
     </div>
 
-    <div class="canvas-wrap">
-      <div class="placeholder" id="placeholderTexto">Elegí una imagen para ver la vista previa.</div>
-      <canvas id="lienzoDemo"></canvas>
+    <div class="panel">
+        <div class="form-group">
+            <label>1. Elegí cómo cargar el archivo:</label>
+            <div class="upload-buttons">
+                <label class="upload-btn">
+                    📁 SUBIR FOTO / PDF / WHATSAPP
+                    <input type="file" id="inputArchivo" accept="image/*,.pdf,application/pdf">
+                </label>
+                <label class="upload-btn cam">
+                    📷 SACAR FOTO AHORA
+                    <input type="file" id="inputCamara" accept="image/*" capture="environment">
+                </label>
+            </div>
+            <div class="archivo-elegido" id="archivoInfo">Ningún archivo seleccionado todavía.</div>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label for="tituloDoc">2. Título / Carátula:</label>
+                <input type="text" id="tituloDoc" placeholder="Ej: Obra / Serie / Comprobante">
+            </div>
+            <div class="form-group">
+                <label for="partesDoc">3. Nota o referencia (opcional):</label>
+                <input type="text" id="partesDoc" placeholder="Ej: Colección Mar del Plata">
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label for="disenoEstampilla">4. Estampilla del pack (Demo):</label>
+                <select id="disenoEstampilla">
+                    <option value="sol">Pack Base — Sol de Mayo (fechaya_2)</option>
+                    <option value="republica">Pack Colección — República (fechado_2)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="colorSello">5. Tinta del matasellos:</label>
+                <select id="colorSello">
+                    <option value="#1d3557">Azul Correo / Timbre</option>
+                    <option value="#b91c1c">Rojo Lacre</option>
+                    <option value="#1b4332">Verde Clásico</option>
+                    <option value="#111827">Negro Clásico</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="status-bar">
+            📡 <strong>Estado del sistema:</strong><br>
+            • Estampilla activa: <span id="prevStamp">Comprobando...</span><br>
+            • Dispositivo: <span id="prevDevice">Detectando...</span><br>
+            • GPS: <span id="prevGps">Se intenta al sellar (no bloquea)</span>
+        </div>
+
+        <button class="btn" id="btnSellar" type="button">📮 Estampar Pack Demo FechaYA</button>
     </div>
-  </div>
 
-  <!-- Cartel flotante: se abre SOLO al sellar/descargar -->
-  <div id="modalSuscripcion" hidden role="dialog" aria-modal="true" aria-labelledby="tituloModal">
-    <div class="modal-card">
-      <div class="modal-tag">✦ MODO DEMO ✦</div>
-      <h2 id="tituloModal">¡ACTIVÁ TU SUSCRIPCIÓN ANUAL!</h2>
-      <p>La descarga salió con la franja del medio. Activá tu suscripción anual para sellar sin marcas.</p>
-      <a class="btn-mp" href="https://link.mercadopago.com.ar/ventaniyasoluciones" target="_blank" rel="noopener noreferrer">
-        ACTIVAR SUSCRIPCIÓN ANUAL
-      </a>
-      <button type="button" class="btn-cerrar" id="btnCerrarModal">Seguir probando la demo (con franja)</button>
+    <div class="fijados-section">
+        <h2>📌 Ventana de Documentos Sellados</h2>
+        <div class="grid-docs" id="documentosGrid"></div>
     </div>
-  </div>
 
-  <script>
-    (function () {
-      const inputImagen = document.getElementById('inputImagen');
-      const inputLeyenda = document.getElementById('inputLeyenda');
-      const btnSellar = document.getElementById('btnSellarDescargar');
-      const canvas = document.getElementById('lienzoDemo');
-      const ctx = canvas.getContext('2d');
-      const placeholder = document.getElementById('placeholderTexto');
+    <canvas id="canvasSello"></canvas>
 
-      const modal = document.getElementById('modalSuscripcion');
-      const btnCerrar = document.getElementById('btnCerrarModal');
+    <script>
+        let archivoActual = null;
+        const cacheEstampillas = {};
 
-      let imagenCargada = null;
+        function estaPagado() {
+            return document.getElementById('chkPasePagado').checked;
+        }
 
-      function abrirModalSuscripcion() {
-        modal.hidden = false;
-        modal.classList.add('activo');
-      }
+        function actualizarBannerEstado() {
+            const pagado = estaPagado();
+            const banner = document.getElementById('bannerEstado');
+            const pill = document.getElementById('pillEstado');
+            const texto = document.getElementById('textoEstado');
+            const btn = document.getElementById('btnSellar');
 
-      function cerrarModalSuscripcion() {
-        modal.classList.remove('activo');
-        modal.hidden = true;
-      }
+            if (pagado) {
+                banner.classList.add('paid');
+                pill.textContent = 'PASE ACTIVO';
+                texto.innerHTML = `<span class="demo-pill">PASE ACTIVO</span> <strong>PAGO FECHADO — CARGA COMPLETADA</strong>. La franja sobre el documento sale confirmada.`;
+                if (!btn.disabled) btn.textContent = '📮 Estampar FechaYA (Pase Activo)';
+            } else {
+                banner.classList.remove('paid');
+                pill.textContent = 'MODO DEMO';
+                texto.innerHTML = `<span class="demo-pill">MODO DEMO</span> Probá el pack sin bloqueos. Las descargas de prueba salen con franja <strong>DEMO FECHAYA</strong>; el pack completo se habilita en tu dominio con pase/checkout.`;
+                if (!btn.disabled) btn.textContent = '📮 Estampar Pack Demo FechaYA';
+            }
+        }
 
-      btnCerrar.addEventListener('click', cerrarModalSuscripcion);
-      modal.addEventListener('click', function (e) {
-        if (e.target === modal) cerrarModalSuscripcion();
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !modal.hidden) cerrarModalSuscripcion();
-      });
+        document.getElementById('chkPasePagado').addEventListener('change', actualizarBannerEstado);
 
-      function dibujarVistaPrevia() {
-        if (!imagenCargada) return;
-        const maxAncho = 900;
-        const escala = imagenCargada.width > maxAncho ? maxAncho / imagenCargada.width : 1;
-        canvas.width = Math.round(imagenCargada.width * escala);
-        canvas.height = Math.round(imagenCargada.height * escala);
+        function formatearPeso(bytes) {
+            if (bytes < 1024) return `${bytes} B`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB (${bytes} B)`;
+            return `${(bytes / (1024 * 1024)).toFixed(2)} MB (${bytes} B)`;
+        }
 
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(imagenCargada, 0, 0, canvas.width, canvas.height);
+        function registrarArchivo(file) {
+            if (!file) return;
+            archivoActual = file;
+            const esPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+            document.getElementById('archivoInfo').textContent =
+                `✅ ${esPdf ? 'PDF' : 'Imagen'} listo: ${file.name} (${formatearPeso(file.size)})`;
+        }
 
-        const leyenda = (inputLeyenda.value || 'FECHAYA').trim();
-        const pad = Math.max(12, Math.round(canvas.width * 0.02));
-        ctx.save();
-        ctx.font = `bold ${Math.max(16, Math.round(canvas.width / 32))}px monospace`;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
-        ctx.lineWidth = 4;
-        ctx.textBaseline = 'bottom';
-        ctx.strokeText(leyenda, pad, canvas.height - pad);
-        ctx.fillText(leyenda, pad, canvas.height - pad);
-        ctx.restore();
+        document.getElementById('inputArchivo').addEventListener('change', (e) => registrarArchivo(e.target.files[0]));
+        document.getElementById('inputCamara').addEventListener('change', (e) => registrarArchivo(e.target.files[0]));
 
-        placeholder.style.display = 'none';
-        canvas.style.display = 'block';
-        btnSellar.disabled = false;
-      }
+        function cargarEstampillaPorPack(packKey) {
+            if (cacheEstampillas[packKey]) {
+                document.getElementById('prevStamp').textContent = `Cargada (${cacheEstampillas[packKey].nombre})`;
+                return Promise.resolve(cacheEstampillas[packKey].img);
+            }
+            const mapas = {
+                sol: ["./fechaya_2.jpg", "./fechaya_2.jpeg", "./fechaya.jpeg", "./fechaya.jpg", "./fechaya_2.png"],
+                republica: ["./fechado_2.jpg", "./fechado_2.jpeg", "./fechado.jpeg", "./fechado.jpg", "./fechado_2.png"]
+            };
+            const rutas = mapas[packKey] || mapas.sol;
+            return new Promise((resolve) => {
+                let i = 0;
+                const probar = () => {
+                    if (i >= rutas.length) {
+                        document.getElementById('prevStamp').textContent = "Respaldo dibujado (no se encontró archivo)";
+                        return resolve(null);
+                    }
+                    const img = new Image();
+                    img.onload = () => {
+                        const nombre = rutas[i].replace('./', '');
+                        cacheEstampillas[packKey] = { img, nombre };
+                        document.getElementById('prevStamp').textContent = `Cargada (${nombre})`;
+                        resolve(img);
+                    };
+                    img.onerror = () => { i++; probar(); };
+                    img.src = rutas[i] + "?v=" + Date.now();
+                };
+                probar();
+            });
+        }
 
-      function aplicarMarcaAguaDemo() {
-        ctx.save();
-        ctx.translate(canvas.width / 2, canvas.height / 2);
-        ctx.rotate(-Math.PI / 10);
+        document.getElementById('disenoEstampilla').addEventListener('change', (e) => {
+            cargarEstampillaPorPack(e.target.value);
+        });
 
-        const fontSize = Math.max(22, Math.floor(canvas.width / 17));
-        const anchoFranja = canvas.width * 1.25;
-        const altoFranja = fontSize * 1.9;
+        function obtenerInfoDispositivo() {
+            const ua = navigator.userAgent;
+            let modelo = "No informado";
+            let plataforma = navigator.platform || "Desconocida";
+            if (/iPhone/i.test(ua)) plataforma = "iOS (iPhone)";
+            else if (/Android/i.test(ua)) {
+                const m = ua.match(/Android\s+([0-9.]+);\s*([^;)]+)/);
+                plataforma = m ? `Android ${m[1]}` : "Android";
+                if (m && m[2]) modelo = m[2].trim();
+            }
+            const resolucion = `${window.screen.width}x${window.screen.height}`;
+            return { plataforma, modelo, resolucion, ua };
+        }
 
-        ctx.font = `bold ${fontSize}px monospace`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        function obtenerGPSSinTrabar() {
+            return new Promise((resolve) => {
+                if (!navigator.geolocation) return resolve({ ok: false, texto: "GPS no disponible" });
+                const timer = setTimeout(() => resolve({ ok: false, texto: "GPS sin respuesta (continuó sin bloquear)" }), 4000);
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        clearTimeout(timer);
+                        const c = pos.coords;
+                        resolve({
+                            ok: true,
+                            lat: c.latitude.toFixed(6),
+                            lon: c.longitude.toFixed(6),
+                            texto: `${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)} (±${Math.round(c.accuracy)}m)`
+                        });
+                    },
+                    (err) => {
+                        clearTimeout(timer);
+                        resolve({ ok: false, texto: `Sin GPS (${err.message || 'denegado'})` });
+                    },
+                    { enableHighAccuracy: true, timeout: 3500, maximumAge: 60000 }
+                );
+            });
+        }
 
-        ctx.fillStyle = 'rgba(0, 10, 20, 0.65)';
-        ctx.fillRect(-anchoFranja / 2, -altoFranja / 2, anchoFranja, altoFranja);
+        async function calcularSHA256(file) {
+            try {
+                if (window.crypto && crypto.subtle) {
+                    const buf = await file.arrayBuffer();
+                    const digest = await crypto.subtle.digest('SHA-256', buf);
+                    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+                }
+            } catch (e) {}
+            return "NO-DISPONIBLE-EN-CONTEXTO";
+        }
 
-        ctx.strokeStyle = '#00f0ff';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(-anchoFranja / 2, -altoFranja / 2, anchoFranja, altoFranja);
+        function cargarScriptExterno(src) {
+            return new Promise((resolve, reject) => {
+                if (document.querySelector(`script[src="${src}"]`)) return resolve();
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = resolve;
+                s.onerror = reject;
+                document.head.appendChild(s);
+            });
+        }
 
-        ctx.shadowColor = '#00f0ff';
-        ctx.shadowBlur = 14;
-        ctx.fillStyle = '#00f0ff';
-        ctx.fillText('¡ACTIVÁ TU SUSCRIPCIÓN ANUAL!', 0, 0);
-        ctx.restore();
-      }
+        async function cargarDocumentoVisual(file) {
+            const esPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+            if (esPdf) {
+                await cargarScriptExterno('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+                pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                const buf = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+                const page = await pdf.getPage(1);
+                const viewport = page.getViewport({ scale: 1.5 });
+                const temp = document.createElement('canvas');
+                temp.width = viewport.width;
+                temp.height = viewport.height;
+                await page.render({ canvasContext: temp.getContext('2d'), viewport }).promise;
+                return temp;
+            }
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("No se pudo abrir la imagen.")); };
+                img.src = url;
+            });
+        }
 
-      inputImagen.addEventListener('change', function () {
-        const archivo = inputImagen.files && inputImagen.files[0];
-        if (!archivo) return;
-        const lector = new FileReader();
-        lector.onload = function (ev) {
-          const img = new Image();
-          img.onload = function () {
-            imagenCargada = img;
-            dibujarVistaPrevia();
-          };
-          img.src = ev.target.result;
-        };
-        lector.readAsDataURL(archivo);
-      });
+        async function generarQRSeguro(texto, size) {
+            try {
+                await cargarScriptExterno('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');
+                return await new Promise((resolve) => {
+                    const host = document.createElement('div');
+                    host.style.position = 'fixed';
+                    host.style.left = '-9999px';
+                    document.body.appendChild(host);
+                    new QRCode(host, { text: texto, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
+                    setTimeout(() => {
+                        const c = host.querySelector('canvas');
+                        const out = document.createElement('canvas');
+                        out.width = size; out.height = size;
+                        if (c) out.getContext('2d').drawImage(c, 0, 0, size, size);
+                        host.remove();
+                        resolve(c ? out : null);
+                    }, 80);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
 
-      inputLeyenda.addEventListener('input', dibujarVistaPrevia);
+        function dibujarMatasellos(ctx, x, y, radio, color, fechaCorta, horaMs, codigoCorto) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(-0.15);
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = Math.max(3, radio * 0.045);
+            ctx.beginPath(); ctx.arc(0, 0, radio, 0, Math.PI * 2); ctx.stroke();
+            ctx.lineWidth = Math.max(1.5, radio * 0.018);
+            ctx.beginPath(); ctx.arc(0, 0, radio * 0.84, 0, Math.PI * 2); ctx.stroke();
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.font = `bold ${Math.round(radio * 0.19)}px 'Special Elite', monospace`;
+            ctx.fillText("FECHAYA", 0, -radio * 0.42);
+            ctx.font = `bold ${Math.round(radio * 0.18)}px 'Share Tech Mono', monospace`;
+            ctx.fillText(fechaCorta, 0, -radio * 0.05);
+            ctx.font = `bold ${Math.round(radio * 0.13)}px 'Share Tech Mono', monospace`;
+            ctx.fillText(horaMs, 0, radio * 0.18);
+            ctx.font = `bold ${Math.round(radio * 0.12)}px 'Share Tech Mono', monospace`;
+            ctx.fillText(`#${codigoCorto}`, 0, radio * 0.52);
+            ctx.restore();
+        }
 
-      btnSellar.addEventListener('click', function () {
-        if (!imagenCargada) return;
-        dibujarVistaPrevia();
-        aplicarMarcaAguaDemo();
+        function dibujarFranjaDocumento(ctx, docW, docH, pagado) {
+            ctx.save();
+            const texto = pagado
+                ? "PAGO FECHADO — CARGA COMPLETADA"
+                : "DEMO FECHAYA — VISTA PREVIA";
+            const color = pagado ? "#4ade80" : "#f5c451";
+            ctx.font = "bold 18px 'Orbitron', sans-serif";
+            const textW = ctx.measureText(texto).width;
+            const boxW = Math.min(docW - 40, Math.max(340, textW + 32));
+            const boxH = 44;
+            const x = 20;
+            const y = docH - boxH - 20;
+            ctx.fillStyle = "rgba(5, 8, 20, 0.82)";
+            ctx.fillRect(x, y, boxW, boxH);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, y, boxW, boxH);
+            ctx.fillStyle = color;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            dibujarTextoAjustado(ctx, texto, x + 14, y + boxH / 2, boxW - 28);
+            ctx.restore();
+        }
 
-        const enlace = document.createElement('a');
-        enlace.download = 'fechaya_demo.png';
-        enlace.href = canvas.toDataURL('image/png');
-        document.body.appendChild(enlace);
-        enlace.click();
-        enlace.remove();
+        function dibujarTextoAjustado(ctx, texto, x, y, maxWidth) {
+            ctx.save();
+            const w = ctx.measureText(texto).width;
+            if (w > maxWidth) {
+                ctx.translate(x, y);
+                ctx.scale(maxWidth / w, 1);
+                ctx.fillText(texto, 0, 0);
+            } else {
+                ctx.fillText(texto, x, y);
+            }
+            ctx.restore();
+        }
 
-        abrirModalSuscripcion();
-      });
-    })();
-  </script>
+        (async () => {
+            const dev = obtenerInfoDispositivo();
+            document.getElementById('prevDevice').textContent = `${dev.plataforma} | ${dev.modelo}`;
+            actualizarBannerEstado();
+            await cargarEstampillaPorPack(document.getElementById('disenoEstampilla').value);
+        })();
+
+        document.getElementById('btnSellar').addEventListener('click', async () => {
+            if (!archivoActual) {
+                alert("Primero elegí una foto, PDF o sacá una foto.");
+                return;
+            }
+            const btn = document.getElementById('btnSellar');
+            btn.disabled = true;
+            btn.textContent = "⏳ Sellando...";
+
+            try {
+                const pagado = estaPagado();
+                const modoEtiqueta = pagado ? "PAGO FECHADO" : "DEMO FECHAYA";
+                const file = archivoActual;
+                const titulo = document.getElementById('tituloDoc').value.trim() || "Pieza / Documento sin título";
+                const partes = document.getElementById('partesDoc').value.trim() || "Sin referencia";
+                const packElegido = document.getElementById('disenoEstampilla').value;
+                const colorSello = document.getElementById('colorSello').value;
+
+                const ahora = new Date();
+                const isoMs = ahora.toISOString();
+                const localMs = ahora.toLocaleString('es-AR') + `.${String(ahora.getMilliseconds()).padStart(3, '0')} ms`;
+                const fechaCorta = ahora.toLocaleDateString('es-AR');
+                const horaMs = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}:${String(ahora.getSeconds()).padStart(2, '0')}.${String(ahora.getMilliseconds()).padStart(3, '0')}`;
+
+                const [hashReal, gps, docVisual, estampilla] = await Promise.all([
+                    calcularSHA256(file),
+                    obtenerGPSSinTrabar(),
+                    cargarDocumentoVisual(file),
+                    cargarEstampillaPorPack(packElegido)
+                ]);
+                const dev = obtenerInfoDispositivo();
+                document.getElementById('prevGps').textContent = gps.texto;
+
+                const canvas = document.getElementById('canvasSello');
+                const ctx = canvas.getContext('2d');
+                const maxW = 1500;
+                const scale = docVisual.width > maxW ? (maxW / docVisual.width) : 1;
+                const docW = Math.max(900, Math.round(docVisual.width * scale));
+                const docH = Math.round(docVisual.height * scale);
+
+                const padX = 28;
+                const qrSize = Math.min(200, Math.max(130, Math.round(docW * 0.13)));
+                const qrTotal = qrSize + 24;
+                const footerH = Math.max(260, qrTotal + 52);
+
+                canvas.width = docW;
+                canvas.height = docH + footerH;
+
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, docW, docH);
+                ctx.drawImage(docVisual, 0, 0, docW, docH);
+
+                if (estampilla) {
+                    const estW = Math.min(210, Math.max(135, Math.round(docW * 0.15)));
+                    const estH = Math.round(estW * (estampilla.height / estampilla.width));
+                    const estX = docW - estW - 24;
+                    const estY = 24;
+                    ctx.drawImage(estampilla, estX, estY, estW, estH);
+                    dibujarMatasellos(ctx, estX + estW * 0.15, estY + estH * 0.85, estW * 0.35, colorSello, fechaCorta, horaMs, hashReal.slice(0, 8));
+                } else {
+                    const r = Math.min(120, Math.max(80, Math.round(docW * 0.09)));
+                    dibujarMatasellos(ctx, docW - r - 28, r + 28, r, colorSello, fechaCorta, horaMs, hashReal.slice(0, 8));
+                }
+
+                dibujarFranjaDocumento(ctx, docW, docH, pagado);
+
+                ctx.fillStyle = "#050814";
+                ctx.fillRect(0, docH, docW, footerH);
+                ctx.strokeStyle = "#00f3ff";
+                ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(0, docH); ctx.lineTo(docW, docH); ctx.stroke();
+
+                const qrBoxX = docW - qrTotal - padX;
+                const qrBoxY = docH + Math.round((footerH - qrTotal) / 2);
+                const prefijoQR = pagado ? "FECHAYA-PAGO" : "FECHAYA-DEMO";
+                const payloadQR = gps.ok
+                    ? `${prefijoQR}|PACK:${packElegido}|UTC:${isoMs}|SHA256:${hashReal.slice(0, 24)}|MAP:https://maps.google.com/?q=${gps.lat},${gps.lon}`
+                    : `${prefijoQR}|PACK:${packElegido}|UTC:${isoMs}|SHA256:${hashReal.slice(0, 24)}`;
+
+                const qrCanvas = await generarQRSeguro(payloadQR, qrSize);
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(qrBoxX, qrBoxY, qrTotal, qrTotal);
+                if (qrCanvas) ctx.drawImage(qrCanvas, qrBoxX + 12, qrBoxY + 12, qrSize, qrSize);
+
+                const textMaxW = Math.max(240, qrBoxX - padX - 24);
+                const fSize = Math.max(15, Math.min(23, Math.round(docW * 0.015)));
+                const lineGap = Math.round((footerH - 40) / 7);
+                let lineY = docH + 26;
+                ctx.textAlign = "left"; ctx.textBaseline = "middle";
+
+                const lineas = [
+                    [`${modoEtiqueta} (${packElegido.toUpperCase()}) | ${titulo.toUpperCase()}`, pagado ? "#4ade80" : "#f5c451", `bold ${fSize + 2}px 'Share Tech Mono', monospace`],
+                    [`TIEMPO LOCAL : ${localMs}`, "#00f3ff", `${fSize}px 'Share Tech Mono', monospace`],
+                    [`SHA-256 REAL : ${hashReal}`, "#ffffff", `${fSize}px 'Share Tech Mono', monospace`],
+                    [`ARCHIVO      : ${file.name} | ${formatearPeso(file.size)}`, "#94a3b8", `${fSize}px 'Share Tech Mono', monospace`],
+                    [`DISPOSITIVO  : ${dev.plataforma} | ${dev.modelo} | ${dev.resolucion}`, "#cbd5e1", `${fSize}px 'Share Tech Mono', monospace`],
+                    [`GPS          : ${gps.texto} | Ref: ${partes}`, gps.ok ? "#4ade80" : "#fb7185", `${fSize}px 'Share Tech Mono', monospace`],
+                    [pagado ? `* Carga completada para colección/timeline.` : `* Vista previa de colección/timeline. Pack completo habilitado en dominio propio.`, pagado ? "#4ade80" : "#f5c451", `${Math.max(13, fSize - 2)}px 'Share Tech Mono', monospace`]
+                ];
+                for (const [txt, color, font] of lineas) {
+                    ctx.fillStyle = color;
+                    ctx.font = font;
+                    dibujarTextoAjustado(ctx, txt, padX, lineY, textMaxW);
+                    lineY += lineGap;
+                }
+
+                const dataUrl = canvas.toDataURL("image/png");
+                const stampId = Date.now();
+                const nombreBase = pagado ? "fechaya-pago" : "fechaya-demo";
+                const reporteTxt = [
+                    `Estado: ${pagado ? "PAGO FECHADO — CARGA COMPLETADA" : "DEMO FECHAYA"}`,
+                    `Pack: ${packElegido}`, `Titulo: ${titulo}`, `Ref: ${partes}`,
+                    `Local: ${localMs}`, `UTC: ${isoMs}`, `SHA-256: ${hashReal}`, `Archivo: ${file.name}`,
+                    `Peso: ${formatearPeso(file.size)}`, `Dispositivo: ${dev.plataforma} | ${dev.modelo}`, `GPS: ${gps.texto}`
+                ].join('\n');
+                const txtUrl = URL.createObjectURL(new Blob([reporteTxt], { type: 'text/plain;charset=utf-8' }));
+
+                const card = document.createElement('div');
+                card.className = 'doc-card';
+                card.innerHTML = `
+                    <div class="doc-img-wrap"><img src="${dataUrl}" alt="${titulo}"></div>
+                    <div class="meta-box">
+                        <strong>📄 ${titulo}</strong> (${modoEtiqueta} · ${packElegido})<br>
+                        <strong>⏱️ Tiempo:</strong> ${localMs}<br>
+                        <strong>🔒 SHA-256:</strong> ${hashReal}<br>
+                        <strong>📦 Peso:</strong> ${formatearPeso(file.size)}<br>
+                        <strong>🛰️ GPS:</strong> ${gps.texto}
+                    </div>
+                    <div class="actions">
+                        <a href="${dataUrl}" download="${nombreBase}-${stampId}.png" class="btn">📥 Descargar PNG</a>
+                        <a href="${txtUrl}" download="${nombreBase}-${stampId}.txt" class="btn btn-secondary">🧾 Acta .TXT</a>
+                    </div>
+                `;
+                document.getElementById('documentosGrid').prepend(card);
+            } catch (err) {
+                alert("Error al sellar: " + (err && err.message ? err.message : err));
+            } finally {
+                btn.disabled = false;
+                actualizarBannerEstado();
+            }
+        });
+    </script>
 </body>
 </html>
