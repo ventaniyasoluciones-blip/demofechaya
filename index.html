@@ -224,6 +224,9 @@
             display: block;
             border-radius: 6px;
             background: #000;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
         }
         .meta-box {
             background: #020617;
@@ -253,7 +256,7 @@
     <div class="demo-banner" id="bannerEstado">
         <div id="textoEstado">
             <span class="demo-pill" id="pillEstado">MODO DEMO</span>
-            Probá el pack sin bloqueos. Al sellar en demo se descarga cruzado al 98% con cartel verde neón <strong>ACTIVA SUSCRIPCION ANUAL</strong>.
+            Probá el pack sin bloqueos. Primero ves el sello en la ventana; al tocar <strong>Descargar PNG</strong> sale cruzado al 98% con cartel verde neón <strong>ACTIVA SUSCRIPCION ANUAL</strong>.
         </div>
         <label class="pase-toggle">
             <input type="checkbox" id="chkPasePagado">
@@ -351,7 +354,7 @@
             } else {
                 banner.classList.remove('paid');
                 pill.textContent = 'MODO DEMO';
-                texto.innerHTML = `<span class="demo-pill">MODO DEMO</span> Probá el pack sin bloqueos. Al sellar en demo se descarga cruzado al 98% con cartel verde neón <strong>ACTIVA SUSCRIPCION ANUAL</strong>.`;
+                texto.innerHTML = `<span class="demo-pill">MODO DEMO</span> Probá el pack sin bloqueos. Primero ves el sello en la ventana; al tocar <strong>Descargar PNG</strong> sale cruzado al 98% con cartel verde neón <strong>ACTIVA SUSCRIPCION ANUAL</strong>.`;
                 if (!btn.disabled) btn.textContent = '📮 Estampar Pack Demo FechaYA';
             }
         }
@@ -748,19 +751,8 @@
                     lineY += lineGap;
                 }
 
-                // Vista previa limpia en la ventana
+                // Paso 1: vista previa limpia en la ventana (sin descarga automática)
                 const previewUrl = canvas.toDataURL("image/png");
-
-                // Copia para descarga: cruzada al 98% con cartel verde neón en modo demo
-                const exportCanvas = document.createElement('canvas');
-                exportCanvas.width = canvas.width;
-                exportCanvas.height = canvas.height;
-                const exportCtx = exportCanvas.getContext('2d');
-                exportCtx.drawImage(canvas, 0, 0);
-                if (!pagado) {
-                    dibujarSelloAguaGrande(exportCtx, exportCanvas.width, exportCanvas.height);
-                }
-                const exportUrl = exportCanvas.toDataURL("image/png");
 
                 const stampId = Date.now();
                 const nombreBase = pagado ? "fechaya-pago" : "fechaya-demo";
@@ -775,6 +767,12 @@
                 ].join('\n');
                 const txtUrl = URL.createObjectURL(new Blob([reporteTxt], { type: 'text/plain;charset=utf-8' }));
 
+                // Copia base en memoria para el Paso 2 (no se expone limpia en el href)
+                const baseCanvas = document.createElement('canvas');
+                baseCanvas.width = canvas.width;
+                baseCanvas.height = canvas.height;
+                baseCanvas.getContext('2d').drawImage(canvas, 0, 0);
+
                 const card = document.createElement('div');
                 card.className = 'doc-card';
                 card.innerHTML = `
@@ -787,17 +785,35 @@
                         <strong>🛰️ GPS:</strong> ${gps.texto}
                     </div>
                     <div class="actions">
-                        <a href="${exportUrl}" download="${nombrePng}" class="btn">📥 Descargar PNG</a>
+                        <a href="#" data-nombre="${nombrePng}" class="btn btn-descargar-png">📥 Descargar PNG</a>
                         <a href="${txtUrl}" download="${nombreBase}-${stampId}.txt" class="btn btn-secondary">🧾 Acta .TXT</a>
                     </div>
                     <a href="${URL_MERCADO_PAGO}" target="_blank" rel="noopener noreferrer" class="btn-mp">
                         💳 PAGAR SUSCRIPCIÓN ANUAL
                     </a>
                 `;
-                document.getElementById('documentosGrid').prepend(card);
 
-                // Descarga automática ni bien termina de sellar
-                dispararDescargaCanvas(exportCanvas, nombrePng);
+                const imgPreview = card.querySelector('.doc-img-wrap img');
+                imgPreview.addEventListener('contextmenu', (e) => e.preventDefault());
+                imgPreview.addEventListener('dragstart', (e) => e.preventDefault());
+
+                const btnPng = card.querySelector('.btn-descargar-png');
+                btnPng.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const esPagoActivo = estaPagado();
+                    const outCanvas = document.createElement('canvas');
+                    outCanvas.width = baseCanvas.width;
+                    outCanvas.height = baseCanvas.height;
+                    const outCtx = outCanvas.getContext('2d');
+                    outCtx.drawImage(baseCanvas, 0, 0);
+
+                    if (!esPagoActivo) {
+                        dibujarSelloAguaGrande(outCtx, outCanvas.width, outCanvas.height);
+                    }
+                    dispararDescargaCanvas(outCanvas, nombrePng);
+                });
+
+                document.getElementById('documentosGrid').prepend(card);
             } catch (err) {
                 alert("Error al sellar: " + (err && err.message ? err.message : err));
             } finally {
